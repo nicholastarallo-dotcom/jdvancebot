@@ -1,0 +1,29 @@
+name: Run Bluesky Bot
+
+on:
+  schedule:
+    # Runs every 5 minutes (Fastest allowed by GitHub)
+    - cron: '*/5 * * * *'
+  workflow_dispatch: # Allows you to click a button to run it manually
+
+jobs:
+  run-bot:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v3
+
+      - name: Set up Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: '3.9'
+
+      - name: Install dependencies
+        run: |
+          pip install -r requirements.txt
+
+      - name: Run Bot Script
+        env:
+          BOT_HANDLE: ${{ secrets.BOT_HANDLE }}
+          BOT_PASSWORD: ${{ secrets.BOT_PASSWORD }}
+        run: python bot.py
