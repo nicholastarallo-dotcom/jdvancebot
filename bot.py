@@ -16,8 +16,9 @@ def main():
     print(f"🤖 Bot logged in as {BOT_HANDLE}. Checking mentions...")
 
     try:
-        # 1. Fetch unread notifications
-        response = client.app.bsky.notification.list_notifications(limit=25)
+        # --- FIX IS HERE ---
+        # We must pass 'limit' inside a 'params' dictionary
+        response = client.app.bsky.notification.list_notifications(params={'limit': 25})
         notifications = response.notifications
         
         # Filter for unread mentions
@@ -41,16 +42,18 @@ def main():
                 )
             )
 
-            # 3. Post "Confirmed!"
+            # 3. Post "Confirmed!" (Change this text if you want)
             client.post(
                 text="Confirmed!",
                 embed=embed_record
             )
             print(f"✅ Quoted post from {notif.author.handle}")
 
-        # 4. Mark notifications as read (Essential so we don't reply twice)
+        # 4. Mark notifications as read
         # We use the 'indexed_at' of the most recent notification to mark all as seen
-        client.app.bsky.notification.update_seen({'seen_at': notifications[0].indexed_at})
+        client.app.bsky.notification.update_seen(
+            data={'seen_at': notifications[0].indexed_at}
+        )
         print("Marked notifications as read.")
 
     except Exception as e:
